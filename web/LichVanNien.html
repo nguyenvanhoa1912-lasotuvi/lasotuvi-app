@@ -42,13 +42,16 @@ button,input,select{font:inherit;color:inherit}
 .nav input{border:1px solid var(--line2);background:var(--paper);border-radius:8px;padding:6px 8px}
 
 /* ---- Thẻ ngày ---- */
-.day{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line2);border-radius:12px;overflow:hidden;margin-top:12px}
-.day .sol,.day .lun{padding:14px 10px;text-align:center}
-.day .sol{border-right:1px solid var(--line)}
-.day .lab{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.day .big{font:700 64px/1 'Playfair Display','Noto Serif',serif;color:var(--ink);margin:6px 0}
+.day{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--line2);border-radius:14px;overflow:hidden;margin-top:12px;
+  background:linear-gradient(180deg,var(--paper2) 0%,var(--paper) 55%);box-shadow:0 4px 16px rgba(60,30,10,.14)}
+.day::after{content:'';position:absolute;inset:5px;border:1px solid var(--line);border-radius:9px;pointer-events:none}
+.day .sol,.day .lun{position:relative;padding:16px 10px 14px;text-align:center}
+.day .sol::after{content:'';position:absolute;top:14%;right:0;height:72%;width:1px;
+  background:linear-gradient(180deg,transparent,var(--line2) 22%,var(--line2) 78%,transparent)}
+.day .lab{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.day .big{font:700 76px/1 'Playfair Display','Noto Serif',serif;color:var(--ink);margin:4px 0 6px;letter-spacing:-.01em}
 .day .lun .big{color:var(--red)}
-.day .sub{font-size:14px;color:var(--ink2)}
+.day .sub{font-size:14.5px;font-weight:600;color:var(--ink2)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 4px}
 .bdg{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--paper2)}
 .bdg.good{background:var(--goodbg);color:var(--good);border-color:transparent;font-weight:600}
@@ -166,7 +169,10 @@ button,input,select{font:inherit;color:inherit}
 footer{margin-top:24px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 footer li{margin:3px 0}
 @media (max-width:420px){
-  .day .big{font-size:52px}
+  .day .big{font-size:62px}
+  .day .sol,.day .lun{padding:14px 6px 12px}
+  .day .lab{font-size:11px;letter-spacing:.14em}
+  .day .sub{font-size:13.5px}
   .hours{grid-template-columns:repeat(4,minmax(0,1fr))}
   .cell{min-height:48px;padding:2px 3px}
   .cell .s{font-size:14.5px}
