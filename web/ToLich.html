@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tờ lịch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@600;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe2c2; --paper:#f8efd9; --paper2:#f3e6c6; --ink:#2a1c10; --ink2:#4f3a26; --muted:#86704f;
+  --line:#d8c297; --line2:#b8955a; --red:#9c1f14; --red2:#b8321f; --gold:#a8792a;
+  --seal:#b3261a; --sealtext:#fff6e8; --good:#2c6e3c; --bad:#7b7465; --goodbg:#e3ecd6; --badbg:#ece4d4;
+  --strip:#eaf2dd; --stripline:#c9d8b4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#140c08; --paper:#21150e; --paper2:#2a1a11; --ink:#f0e2c4; --ink2:#d6c39f; --muted:#a48c66;
+    --line:#4a3421; --line2:#7a5a30; --red:#e0584a; --red2:#e8705f; --gold:#d4a94e;
+    --seal:#b3261a; --good:#7cc48a; --bad:#9a8f7c; --goodbg:#1f2b1c; --badbg:#2a221a;
+    --strip:#1d2417; --stripline:#3b4a2c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#140c08; --paper:#21150e; --paper2:#2a1a11; --ink:#f0e2c4; --ink2:#d6c39f; --muted:#a48c66;
+  --line:#4a3421; --line2:#7a5a30; --red:#e0584a; --red2:#e8705f; --gold:#d4a94e;
+  --seal:#b3261a; --good:#7cc48a; --bad:#9a8f7c; --goodbg:#1f2b1c; --badbg:#2a221a;
+  --strip:#1d2417; --stripline:#3b4a2c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Serif',Georgia,serif}
+.sheet{max-width:860px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;
+  background:var(--paper);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+
+/* ---- thanh trên ---- */
+.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--paper2);border-bottom:1px solid var(--line)}
+.bar .nav{appearance:none;border:1px solid var(--line2);background:var(--paper);color:var(--ink);
+  border-radius:999px;width:38px;height:38px;font-size:17px;cursor:pointer;flex:none}
+.bar .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar .mon{appearance:none;border:1px solid var(--line2);background:var(--red);color:#fff6e8;
+  border-radius:999px;padding:7px 18px;font:700 17px 'Noto Serif',serif;cursor:pointer}
+.bar .today{appearance:none;border:0;background:none;color:var(--gold);font-size:12.5px;
+  letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:2px 6px}
+.bar .tool{appearance:none;border:1px solid var(--line2);background:var(--paper);color:var(--ink);
+  border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:none}
+
+/* ---- phần ảnh / nền ---- */
+.hero{position:relative;flex:1;min-height:46svh;display:grid;place-items:center;overflow:hidden;
+  background-size:cover;background-position:center}
+.hero::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.24) 0%,rgba(0,0,0,.08) 32%,rgba(0,0,0,.26) 70%,rgba(0,0,0,.44) 100%)}
+.hero .inner{position:relative;z-index:2;text-align:center;padding:22px 16px 18px;width:100%}
+.hero .dnum{font:900 clamp(96px,30vw,170px)/0.9 'Playfair Display','Noto Serif',serif;color:#fff;
+  text-shadow:0 3px 18px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.4);margin:0}
+.hero .dnum.sun{color:#ffd9d2}
+.hero .dnum.sat{color:#d9e8ff}
+.hero .thu{margin:2px 0 0;font:700 clamp(22px,6vw,32px) 'Noto Serif',serif;color:#fff;
+  text-shadow:0 2px 12px rgba(0,0,0,.6);letter-spacing:.04em}
+.hero .le{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;
+  background:rgba(179,38,26,.92);color:#fff6e8;font:700 14px 'Noto Serif',serif}
+
+/* ---- ca dao ---- */
+.cadao{position:relative;z-index:2;margin:16px 14px 0;padding:12px 14px;border-radius:12px;
+  background:rgba(255,255,255,.86);border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 4px 18px rgba(0,0,0,.22);text-align:center}
+.cadao p{margin:0;font-style:italic;color:#23303d;font-size:15.5px;line-height:1.5;white-space:pre-line}
+.cadao .src{margin-top:5px;font-size:12.5px;color:#8a2a22;font-style:normal;letter-spacing:.06em}
+
+/* ---- dải âm lịch ---- */
+.strip{display:grid;grid-template-columns:1fr 1.1fr 1fr;background:var(--strip);
+  border-top:2px solid var(--stripline)}
+.strip > div{padding:12px 8px;text-align:center}
+.strip .c2{border-left:1px solid var(--stripline);border-right:1px solid var(--stripline)}
+.strip .lab{font:700 14px 'Noto Serif',serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.strip .gio{font:700 17px 'Noto Serif',serif;color:var(--ink);margin-top:4px}
+.strip .clock{font:700 30px/1.1 'Playfair Display',serif;color:var(--red);margin:2px 0 4px}
+.strip .hoang{font-size:13px;color:var(--ink2);line-height:1.4}
+.strip .lday{font:900 clamp(44px,13vw,62px)/1 'Playfair Display',serif;color:var(--red);margin:2px 0 4px}
+.strip .lmon{font:700 16px 'Noto Serif',serif;color:var(--red);letter-spacing:.08em;
+  border-top:2px solid var(--red);padding-top:5px;display:inline-block}
+.strip .cc{font-size:15px;color:var(--ink);margin-top:5px;line-height:1.55}
+
+/* ---- bảng chọn nền ---- */
+dialog{border:1px solid var(--line2);border-radius:14px;background:var(--paper);color:var(--ink);
+  padding:0;max-width:420px;width:92vw}
+dialog::backdrop{background:rgba(20,10,5,.55)}
+.dlg{padding:16px}
+.dlg h3{margin:0 0 4px;font:700 18px 'Playfair Display',serif}
+.dlg p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line2);background:var(--paper2);color:var(--ink);
+  border-radius:999px;padding:9px 16px;cursor:pointer;font:inherit;font-size:14px}
+.btn.red{background:var(--red);color:#fff6e8;border-color:transparent}
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.scenes button{height:52px;border-radius:9px;border:2px solid transparent;cursor:pointer;
+  background-size:cover;background-position:center;position:relative;color:#fff;
+  font:700 12px 'Noto Serif',serif;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.scenes button[aria-pressed="true"]{border-color:var(--gold)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+@media (max-width:420px){ .strip .cc{font-size:14px} .strip .lab{font-size:13px} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="bar">
+    <button class="nav" id="prev" aria-label="Ngày trước">‹</button>
+    <div class="mid">
+      <button class="mon" id="monBtn">Tháng 12-2026</button>
+      <button class="today" id="todayBtn">Hôm nay</button>
+    </div>
+    <button class="tool" id="bgBtn" aria-label="Đổi nền tờ lịch" title="Đổi nền">🖼</button>
+    <button class="nav" id="next" aria-label="Ngày sau">›</button>
+  </div>
+
+  <div class="hero" id="hero">
+    <div class="inner">
+      <p class="dnum" id="dnum">8</p>
+      <p class="thu" id="thu">Thứ Ba</p>
+      <div id="leWrap"></div>
+      <div class="cadao" id="cadao"><p id="cadaoText"></p><div class="src">Ca dao · Tục ngữ Việt Nam</div></div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div>
+      <div class="lab">Giờ</div>
+      <div class="gio" id="gioName">Giờ Tuất</div>
+      <div class="clock" id="clock">20:58</div>
+      <div class="hoang" id="hoangGio"></div>
+    </div>
+    <div class="c2">
+      <div class="lday" id="lday">30</div>
+      <div class="lmon" id="lmon">THÁNG 10</div>
+    </div>
+    <div>
+      <div class="lab">Âm lịch</div>
+      <div class="cc" id="ccYear">Năm Bính Ngọ</div>
+      <div class="cc" id="ccMonth">Tháng Kỷ Hợi</div>
+      <div class="cc" id="ccDay">Ngày Bính Thìn</div>
+    </div>
+  </div>
+</div>
+
+<input type="date" id="dpick" style="position:fixed;left:-9999px;opacity:0">
+<input type="file" id="fpick" accept="image/*" style="position:fixed;left:-9999px;opacity:0">
+
+<dialog id="bgDlg"><div class="dlg">
+  <h3>Nền tờ lịch</h3>
+  <p>Chọn một cảnh dựng sẵn, hoặc dùng ảnh của riêng bạn.</p>
+  <div class="scenes" id="sceneGrid"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn red" id="pickPhoto">Chọn ảnh từ máy</button>
+    <button class="btn" id="clearPhoto">Bỏ ảnh riêng</button>
+    <button class="btn" id="closeDlg">Xong</button>
+  </div>
+  <p class="note">Ảnh bạn chọn chỉ lưu trên máy, không gửi đi đâu. App tự thu nhỏ ảnh để đỡ tốn bộ nhớ.</p>
+</div></dialog>
+
+<script src="lich-engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var LS_SCENE = 'toLich.scene', LS_PHOTO = 'toLich.photo';
+
+  /* ---------- 12 cảnh dựng sẵn (vẽ bằng CSS, không dùng ảnh) ---------- */
+  // rải hoa nhỏ trên nền
+  function dots(a, b) {
+    var P = [[14,80,.9],[27,88,1.2],[38,83,.8],[49,92,1.1],[58,85,.85],[69,90,1.15],[79,84,.9],[89,91,1]];
+    return P.map(function (p, i) {
+      var c = i % 2 ? b : a;
+      return 'radial-gradient(circle ' + (p[2] * 4).toFixed(1) + 'px at ' + p[0] + '% ' + p[1] + '%,' + c + ' 0 90%,transparent 100%)';
+    }).join(',');
+  }
+
+  // mỗi cảnh: núi gần, núi xa, mặt trời/trăng, bầu trời + mặt đất (vẽ hoàn toàn bằng CSS)
+  function scene(o) {
+    var H = o.h || 76;                       // vị trí đường chân trời, %
+    var L = [];
+    if (o.extra) L.push(o.extra);                                   // lớp trên cùng: mưa, hoa
+    // bán kính dọc tính bằng px để dáng núi không méo khi khung cao/thấp khác nhau
+    L.push('radial-gradient(ellipse 118% 96px at ' + (o.x1 || 22) + '% calc(' + H + '% + 78px),' + o.near + ' 0 99%,transparent 100%)');
+    L.push('radial-gradient(ellipse 84% 74px at ' + (o.x2 || 78) + '% calc(' + H + '% + 54px),' + o.mid + ' 0 99%,transparent 100%)');
+    if (o.orb) L.push('radial-gradient(circle 120px at ' + (o.ox || 74) + '% ' + (o.oy || 20) + '%,' + o.orb + ' 0 28px,' + (o.halo || 'transparent') + ' 30px,transparent 100%)');
+    L.push('linear-gradient(180deg,' + o.sky1 + ' 0%,' + o.sky2 + ' ' + (H - 4) + '%,' + o.g1 + ' ' + H + '%,' + o.g2 + ' 100%)');
+    return L.join(',');
+  }
+  var SCENES = [
+    { n: 'Sương sớm', css: scene({ sky1:'#7e9ab2', sky2:'#cdd9dd', g1:'#8a9a8c', g2:'#45554c', near:'#4d5f54', mid:'#6a7d6e', orb:'#fdf6dd', halo:'rgba(253,246,221,.3)', ox:70, oy:24 }) },
+    { n: 'Hoa đào',   css: scene({ sky1:'#e9a8b8', sky2:'#f8dfe1', g1:'#c98f8c', g2:'#6e4f4c', near:'#7d5a56', mid:'#a3746e', orb:'#fff1e4', ox:28, oy:22 }) },
+    { n: 'Lúa non',   css: scene({ sky1:'#86c0e0', sky2:'#d6ead9', g1:'#8fbb5e', g2:'#3f6b33', near:'#4a7738', mid:'#6a9a4a', h:74 }) },
+    { n: 'Trời trong',css: scene({ sky1:'#3f94d0', sky2:'#b6dcec', g1:'#7ba36a', g2:'#3d5f3c', near:'#45683f', mid:'#628a52', orb:'#fff8d8', ox:78, oy:18 }) },
+    { n: 'Lúa chín',  css: scene({ sky1:'#74b6d8', sky2:'#e6dfae', g1:'#dcbb5a', g2:'#8e6b22', near:'#9a7526', mid:'#c09a3c', orb:'#fff0c0', ox:22, oy:20 }) },
+    { n: 'Sen hồng',  css: scene({ sky1:'#9fcbb6', sky2:'#e3eed6', g1:'#8fb089', g2:'#486451', near:'#4f6d57', mid:'#6e8f6c', h:74, extra:dots('#e68fab', '#d87b9c') }) },
+    { n: 'Mưa ngâu',  css: scene({ sky1:'#5f7280', sky2:'#9aa8ac', g1:'#6b7a72', g2:'#36443e', near:'#3d4c44', mid:'#55655c', extra:'repeating-linear-gradient(100deg,rgba(255,255,255,.18) 0 1px,transparent 1px 11px)' }) },
+    { n: 'Trăng rằm', css: scene({ sky1:'#101932', sky2:'#2d4068', g1:'#1d2b40', g2:'#0d1320', near:'#121a28', mid:'#1b2738', orb:'#fdf3c8', halo:'rgba(253,243,200,.22)', ox:76, oy:22 }) },
+    { n: 'Cốm xanh',  css: scene({ sky1:'#8fc2cd', sky2:'#d8e6c9', g1:'#9cbb6e', g2:'#4c6f3c', near:'#54793f', mid:'#7aa052', h:74 }) },
+    { n: 'Ruộng bậc', css: scene({ sky1:'#86aecb', sky2:'#ded6a6', g1:'#c9a556', g2:'#6d4f21', near:'#7c5c28', mid:'#a6822f', extra:'repeating-linear-gradient(177deg,rgba(255,255,255,.16) 0 2px,transparent 2px 15px)' }) },
+    { n: 'Cúc vàng',  css: scene({ sky1:'#a8c6d6', sky2:'#eee3bb', g1:'#c9a84e', g2:'#6f5820', near:'#7d6324', mid:'#a68a34', extra:dots('#f7df72', '#edcd58') }) },
+    { n: 'Chớm đông', css: scene({ sky1:'#36506c', sky2:'#9fb2bc', g1:'#5b6b6a', g2:'#2b3639', near:'#333f41', mid:'#46565a' }) }
+  ];
+
+  /* ---------- ca dao, tục ngữ dân gian ---------- */
+  var CA_DAO = [
+    'Ăn quả nhớ kẻ trồng cây',
+    'Uống nước nhớ nguồn',
+    'Có công mài sắt, có ngày nên kim',
+    'Gần mực thì đen, gần đèn thì rạng',
+    'Lá lành đùm lá rách',
+    'Một cây làm chẳng nên non\nBa cây chụm lại nên hòn núi cao',
+    'Đi một ngày đàng, học một sàng khôn',
+    'Thương người như thể thương thân',
+    'Bầu ơi thương lấy bí cùng\nTuy rằng khác giống nhưng chung một giàn',
+    'Công cha như núi Thái Sơn\nNghĩa mẹ như nước trong nguồn chảy ra',
+    'Anh em như thể tay chân',
+    'Chị ngã em nâng',
+    'Môi hở răng lạnh',
+    'Giấy rách phải giữ lấy lề',
+    'Đói cho sạch, rách cho thơm',
+    'Tốt gỗ hơn tốt nước sơn',
+    'Cái nết đánh chết cái đẹp',
+    'Học thầy không tày học bạn',
+    'Không thầy đố mày làm nên',
+    'Nhất tự vi sư, bán tự vi sư',
+    'Ăn vóc học hay',
+    'Lời nói chẳng mất tiền mua\nLựa lời mà nói cho vừa lòng nhau',
+    'Chim khôn kêu tiếng rảnh rang\nNgười khôn nói tiếng dịu dàng dễ nghe',
+    'Một điều nhịn, chín điều lành',
+    'Thuận vợ thuận chồng, tát biển Đông cũng cạn',
+    'Của bền tại người',
+    'Khéo ăn thì no, khéo co thì ấm',
+    'Tích tiểu thành đại',
+    'Năng nhặt chặt bị',
+    'Có chí thì nên',
+    'Thất bại là mẹ thành công',
+    'Chớ thấy sóng cả mà ngã tay chèo',
+    'Lửa thử vàng, gian nan thử sức',
+    'Nước chảy đá mòn',
+    'Kiến tha lâu cũng đầy tổ',
+    'Ở hiền gặp lành',
+    'Trăm hay không bằng tay quen',
+    'Đất lành chim đậu',
+    'Nhập gia tùy tục',
+    'Ăn trông nồi, ngồi trông hướng',
+    'Kính trên nhường dưới',
+    'Tiên học lễ, hậu học văn',
+    'Giận quá mất khôn',
+    'Cẩn tắc vô ưu',
+    'Dục tốc bất đạt',
+    'Có thực mới vực được đạo',
+    'Một miếng khi đói bằng một gói khi no',
+    'Bán anh em xa, mua láng giềng gần',
+    'Buôn có bạn, bán có phường',
+    'Góp gió thành bão',
+    'Nhiễu điều phủ lấy giá gương\nNgười trong một nước phải thương nhau cùng',
+    'Ta về ta tắm ao ta\nDù trong dù đục ao nhà vẫn hơn',
+    'Trăm năm bia đá thì mòn\nNghìn năm bia miệng vẫn còn trơ trơ',
+    'Mưa dầm thấm lâu',
+    'Tre già măng mọc',
+    'Uốn cây từ thuở còn non\nDạy con từ thuở con còn thơ ngây',
+    'Nuôi con mới biết lòng cha mẹ',
+    'Con hơn cha là nhà có phúc',
+    'Việc hôm nay chớ để ngày mai',
+    'Lá rụng về cội',
+    'Chim có tổ, người có tông',
+    'Cây có cội, nước có nguồn',
+    'Nhất nghệ tinh, nhất thân vinh',
+    'Ruộng bề bề không bằng nghề trong tay',
+    'Học ăn, học nói, học gói, học mở',
+    'Biết thì thưa thốt, không biết thì dựa cột mà nghe',
+    'Rượu nhạt uống lắm cũng say\nNgười khôn nói lắm dẫu hay cũng nhàm',
+    'Đêm tháng năm chưa nằm đã sáng\nNgày tháng mười chưa cười đã tối',
+    'Nhất nước, nhì phân, tam cần, tứ giống',
+    'Tháng bảy kiến bò, chỉ lo lại lụt',
+    'Chuồn chuồn bay thấp thì mưa\nBay cao thì nắng, bay vừa thì râm',
+    'Ráng mỡ gà, có nhà thì giữ',
+    'Én bay thấp mưa ngập bờ ao\nÉn bay cao mưa rào lại tạnh',
+    'Trăng quầng thì hạn, trăng tán thì mưa',
+    'Đói lòng ăn nửa trái sim\nUống lưng bát nước đi tìm người thương',
+    'Nước lã mà vã nên hồ\nTay không mà nổi cơ đồ mới ngoan'
+  ];
+
+  /* ---------- ngày lễ lớn ---------- */
+  var LE_DUONG = { '1-1': 'Tết Dương lịch', '14-2': 'Lễ Tình nhân', '8-3': 'Quốc tế Phụ nữ',
+    '30-4': 'Giải phóng miền Nam', '1-5': 'Quốc tế Lao động', '1-6': 'Quốc tế Thiếu nhi',
+    '27-7': 'Ngày Thương binh Liệt sĩ', '2-9': 'Quốc khánh', '20-10': 'Phụ nữ Việt Nam',
+    '20-11': 'Nhà giáo Việt Nam', '22-12': 'Ngày thành lập QĐND', '24-12': 'Đêm Giáng sinh', '25-12': 'Giáng sinh' };
+  var LE_AM = { '1-1': 'Mồng Một Tết', '2-1': 'Mồng Hai Tết', '3-1': 'Mồng Ba Tết',
+    '15-1': 'Rằm tháng Giêng', '3-3': 'Tết Hàn thực', '10-3': 'Giỗ Tổ Hùng Vương',
+    '15-4': 'Lễ Phật đản', '5-5': 'Tết Đoan ngọ', '15-7': 'Lễ Vu lan', '15-8': 'Tết Trung thu',
+    '23-12': 'Ông Táo chầu trời', '30-12': 'Giao thừa' };
+
+  /* ---------- tiện ích ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function store(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  var cur = new Date(); cur.setHours(0, 0, 0, 0);
+
+  function sceneIndex(d) {
+    var saved = load(LS_SCENE);
+    if (saved !== null && saved !== 'auto') { var i = parseInt(saved, 10); if (i >= 0 && i < 12) return i; }
+    return d.getMonth();
+  }
+  function applyBackground(d) {
+    var hero = $('hero'), photo = load(LS_PHOTO);
+    if (photo) { hero.style.backgroundImage = 'url(' + photo + ')'; }
+    else { hero.style.backgroundImage = SCENES[sceneIndex(d)].css; }
+  }
+
+  function render() {
+    var d = cur, dd = d.getDate(), mm = d.getMonth() + 1, yy = d.getFullYear();
+    var info = window.LichVN.dayInfo(dd, mm, yy);
+    var L = info.lunar;
+
+    $('monBtn').textContent = 'Tháng ' + mm + '-' + yy;
+    var dn = $('dnum'); dn.textContent = dd;
+    dn.className = 'dnum' + (info.solar.thu === 'Chủ nhật' ? ' sun' : info.solar.thu === 'Thứ bảy' ? ' sat' : '');
+    $('thu').textContent = info.solar.thu;
+
+    var le = LE_DUONG[dd + '-' + mm] || (!L.leap ? LE_AM[L.day + '-' + L.month] : null);
+    $('leWrap').innerHTML = le ? '<span class="le">' + le + '</span>' : '';
+
+    var jd = window.LichVN.jdFromDate(dd, mm, yy);
+    $('cadaoText').textContent = CA_DAO[((jd % CA_DAO.length) + CA_DAO.length) % CA_DAO.length];
+
+    $('lday').textContent = L.day;
+    $('lmon').textContent = 'THÁNG ' + L.month + (L.leap ? ' NHUẬN' : '');
+    $('ccYear').textContent = 'Năm ' + info.canChi.year;
+    $('ccMonth').textContent = 'Tháng ' + info.canChi.month;
+    $('ccDay').textContent = 'Ngày ' + info.canChi.day;
+
+    var good = info.hours.filter(function (h) { return h.good; }).map(function (h) { return h.chi; });
+    $('hoangGio').textContent = good.join(', ');
+
+    applyBackground(d);
+    tick();
+  }
+
+  function tick() {
+    var now = new Date();
+    $('clock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    var chiIdx = Math.floor(((now.getHours() + 1) % 24) / 2);
+    $('gioName').textContent = 'Giờ ' + window.LichVN.CHI[chiIdx];
+  }
+
+  function step(n) { cur.setDate(cur.getDate() + n); render(); }
+
+  $('prev').onclick = function () { step(-1); };
+  $('next').onclick = function () { step(1); };
+  $('todayBtn').onclick = function () { cur = new Date(); cur.setHours(0, 0, 0, 0); render(); };
+  $('monBtn').onclick = function () {
+    var p = $('dpick');
+    p.value = cur.getFullYear() + '-' + pad(cur.getMonth() + 1) + '-' + pad(cur.getDate());
+    if (p.showPicker) { try { p.showPicker(); return; } catch (e) {} }
+    p.style.position = 'static'; p.style.opacity = 1; p.focus(); p.click();
+  };
+  $('dpick').onchange = function () {
+    var v = this.value.split('-');
+    if (v.length === 3) { cur = new Date(+v[0], +v[1] - 1, +v[2]); render(); }
+    this.style.position = 'fixed'; this.style.opacity = 0;
+  };
+
+  /* ---------- hộp thoại nền ---------- */
+  var dlg = $('bgDlg');
+  function buildScenes() {
+    var g = $('sceneGrid'); g.innerHTML = '';
+    var active = load(LS_SCENE), photo = load(LS_PHOTO);
+    SCENES.forEach(function (s, i) {
+      var b = document.createElement('button');
+      b.style.backgroundImage = s.css; b.textContent = s.n; b.title = s.n;
+      b.setAttribute('aria-pressed', !photo && active !== null && active !== 'auto' && +active === i ? 'true' : 'false');
+      b.onclick = function () { store(LS_PHOTO, null); store(LS_SCENE, String(i)); buildScenes(); render(); };
+      g.appendChild(b);
+    });
+  }
+  $('bgBtn').onclick = function () { buildScenes(); dlg.showModal(); };
+  $('closeDlg').onclick = function () { dlg.close(); };
+  $('clearPhoto').onclick = function () { store(LS_PHOTO, null); store(LS_SCENE, 'auto'); buildScenes(); render(); };
+  $('pickPhoto').onclick = function () { $('fpick').click(); };
+
+  $('fpick').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var MAX = 1280, w = img.width, h = img.height;
+        if (Math.max(w, h) > MAX) { var r = MAX / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        try {
+          store(LS_PHOTO, cv.toDataURL('image/jpeg', 0.82));
+          buildScenes(); render();
+        } catch (err) { alert('Không lưu được ảnh. Bạn thử chọn ảnh nhỏ hơn.'); }
+      };
+      img.onerror = function () { alert('Không đọc được ảnh này.'); };
+      img.src = e.target.result;
+    };
+    fr.readAsDataURL(f);
+    this.value = '';
+  };
+
+  render();
+  setInterval(tick, 20000);
+})();
+</script>
+</body>
+</html>

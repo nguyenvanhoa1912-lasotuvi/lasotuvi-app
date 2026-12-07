@@ -53,6 +53,7 @@
   /* ---------- Thanh điều hướng đáy ---------- */
   var PAGES = [
     { href: 'LichVanNien.html', han: '曆', vi: 'Lịch' },
+    { href: 'ToLich.html', han: '牌', vi: 'Tờ lịch' },
     { href: 'index.html', han: '命', vi: 'Lá số' },
     { href: 'SaoTuVi.html', han: '星', vi: 'Chư tinh' },
     { href: 'KinhDich.html', han: '易', vi: 'Kinh Dịch' },
