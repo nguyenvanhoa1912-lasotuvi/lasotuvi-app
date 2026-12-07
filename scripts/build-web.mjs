@@ -3,7 +3,7 @@
 // - Chèn app.css + ad-config.js + app.js vào từng trang (KHÔNG sửa logic gốc)
 // - Thêm viewport-fit=cover để vùng tai thỏ/thanh hệ thống hiển thị đúng
 // - Thay ID quảng cáo bằng biến môi trường ADMOB_BANNER_ID / ADMOB_REWARDED_ID (nếu có)
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, copyFileSync, cpSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,8 +33,30 @@ mkdirSync(join(OUT, 'app', 'vendor'), { recursive: true });
 copyFileSync(join(ROOT, 'node_modules/html2canvas-pro/dist/html2canvas-pro.min.js'), join(OUT, 'app', 'vendor', 'html2canvas.min.js'));
 copyFileSync(join(ROOT, 'node_modules/jspdf/dist/jspdf.umd.min.js'), join(OUT, 'app', 'vendor', 'jspdf.umd.min.js'));
 
-// tài nguyên phụ trong web/ (vd. lich-engine.js) – copy nguyên, không chèn script app
-for (const f of readdirSync(WEB).filter(f => /\.(js|css|json|png|jpg|svg)$/i.test(f))) copyFileSync(join(WEB, f), join(OUT, f));
+// tài nguyên phụ trong web/ (vd. lich-engine.js, thư mục img/) – copy nguyên, không chèn script app
+// Lưu ý: phải duyệt cả thư mục con, nếu không ảnh trong web/img/ sẽ không vào được app.
+const ASSET_RE = /\.(js|css|json|png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/i;
+let assetCount = 0;
+for (const e of readdirSync(WEB, { withFileTypes: true })) {
+  const src = join(WEB, e.name), dst = join(OUT, e.name);
+  if (e.isDirectory()) {
+    cpSync(src, dst, {
+      recursive: true,
+      filter: (s) => statSync(s).isDirectory() || ASSET_RE.test(s)
+    });
+    assetCount += countFiles(dst);
+  } else if (ASSET_RE.test(e.name)) {
+    copyFileSync(src, dst);
+    assetCount++;
+  }
+}
+function countFiles(dir) {
+  let n = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    n += e.isDirectory() ? countFiles(join(dir, e.name)) : 1;
+  }
+  return n;
+}
 
 const pages = readdirSync(WEB).filter(f => f.toLowerCase().endsWith('.html'));
 if (!pages.includes('index.html')) { console.error('✖ Thiếu web/index.html'); process.exit(1); }
@@ -52,4 +74,5 @@ for (const p of pages) {
 }
 
 console.log(`✔ www/ gồm ${pages.length} trang: ${pages.join(', ')}`);
+console.log(`✔ Tài nguyên kèm theo: ${assetCount} tệp (gồm cả thư mục con của web/)`);
 console.log(`✔ Quảng cáo: ${banner && rewarded ? 'ID THẬT' : 'ID THỬ NGHIỆM của Google'}`);
