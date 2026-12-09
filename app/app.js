@@ -174,21 +174,30 @@
       rwState = 'idle'; unlock('Không phát được quảng cáo – đã mở khóa miễn phí.');
     });
 
+    function showBanner() {
+      AdMob.showBanner({
+        adId: bannerId, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: IS_TEST
+      }).catch(function () { setAdHeight(0); });
+    }
+    // Bước xin đồng ý (UMP) lỗi KHÔNG được chặn banner: lỗi thì vẫn hiện quảng cáo như bình thường.
     AdMob.initialize({ initializeForTesting: IS_TEST })
-      .then(function () { return AdMob.requestConsentInfo(); })
-      .then(function (info) {
-        if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') return AdMob.showConsentForm();
-        return info;
+      .then(function () {
+        return AdMob.requestConsentInfo()
+          .then(function (info) {
+            if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') {
+              return AdMob.showConsentForm().catch(function () { return info; });
+            }
+            return info;
+          })
+          .catch(function () { return null; });
       })
       .then(function (info) {
         adsAllowed = !info || info.canRequestAds !== false;
         if (info && info.privacyOptionsRequirementStatus === 'REQUIRED') ss('lstv-privacy-opt', '1');
         if (!adsAllowed) { setAdHeight(0); return; }
-        AdMob.showBanner({
-          adId: bannerId, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: IS_TEST
-        }).catch(function () { setAdHeight(0); });
+        showBanner();
       })
-      .catch(function () { adsAllowed = true; });
+      .catch(function () { adsAllowed = true; showBanner(); });
   }
 
   /* ---------- Nút Back Android ---------- */
