@@ -16,8 +16,8 @@
   var DEMO = !NATIVE && /[?&]appdemo=1/.test(location.search);
   if (!NATIVE && !DEMO) return;               // bản web thường: không làm gì
 
-  // Mở app: vào thẳng trang Lịch (chỉ lần đầu của mỗi phiên; bấm "Lá số" vẫn vào index.html)
-  var HOME = 'LichVanNien.html';
+  // Mở app: vào thẳng trang Tờ lịch (chỉ lần đầu của mỗi phiên; các trang khác người dùng tự chọn)
+  var HOME = 'ToLich.html';
   var CUR = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   try {
     var started = sessionStorage.getItem('lstv-started') === '1';
@@ -52,8 +52,8 @@
 
   /* ---------- Thanh điều hướng đáy ---------- */
   var PAGES = [
-    { href: 'LichVanNien.html', han: '曆', vi: 'Lịch' },
     { href: 'ToLich.html', han: '牌', vi: 'Tờ lịch' },
+    { href: 'LichVanNien.html', han: '曆', vi: 'Lịch' },
     { href: 'index.html', han: '命', vi: 'Lá số' },
     { href: 'SaoTuVi.html', han: '星', vi: 'Chư tinh' },
     { href: 'KinhDich.html', han: '易', vi: 'Kinh Dịch' },
@@ -152,7 +152,7 @@
   function showRewarded() {
     rwState = 'showing'; rewarded = false;
     AdMob.showRewardVideoAd().catch(function () {
-      rwState = 'idle'; unlock('Không phát được quảng cáo – đã mở khóa miễn phí.'); prepareRewarded();
+      rwState = 'idle'; unlock('Không phát được quảng cáo – đã mở khóa miễn phí.');
     });
   }
 
@@ -168,7 +168,6 @@
       rwState = 'idle';
       if (rewarded) unlock('Đã mở khóa luận giải vận hạn. Cảm ơn bạn!');
       else toast('Cần xem hết quảng cáo để mở khóa.');
-      prepareRewarded();
     });
     AdMob.addListener('onRewardedVideoAdFailedToLoad', function () { rwState = 'failed'; });
     AdMob.addListener('onRewardedVideoAdFailedToShow', function () {
@@ -188,9 +187,8 @@
         AdMob.showBanner({
           adId: bannerId, adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: IS_TEST
         }).catch(function () { setAdHeight(0); });
-        if ($('s-daivan')) prepareRewarded();
       })
-      .catch(function () { adsAllowed = true; prepareRewarded(); });
+      .catch(function () { adsAllowed = true; });
   }
 
   /* ---------- Nút Back Android ---------- */
