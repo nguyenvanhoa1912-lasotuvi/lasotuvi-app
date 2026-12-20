@@ -8,6 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:wght@600;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
 <style>
 :root{
+  /* Trong app, app.css chèn thanh nav + banner và đệm cho body. Phải trừ ra,
+     nếu không dải âm lịch dưới cùng sẽ bị đẩy khuất sau thanh nav.
+     Bản web không có các biến này nên tự rơi về 0. */
+  --shell: calc(var(--lstv-top,0px) + var(--lstv-nav-h,0px) + var(--lstv-ad-h,0px) + var(--lstv-bot,0px) + var(--lstv-pad,0px));
+  --avail: calc(100svh - var(--shell));
   --bg:#efe2c2; --paper:#f8efd9; --paper2:#f3e6c6; --ink:#2a1c10; --ink2:#4f3a26; --muted:#86704f;
   --line:#d8c297; --line2:#b8955a; --red:#9c1f14; --red2:#b8321f; --gold:#a8792a;
   --seal:#b3261a; --sealtext:#fff6e8; --good:#2c6e3c; --bad:#7b7465; --goodbg:#e3ecd6; --badbg:#ece4d4;
@@ -29,7 +34,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Serif',Georgia,serif}
-.sheet{max-width:860px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;
+.sheet{max-width:860px;margin:0 auto;min-height:var(--avail);display:flex;flex-direction:column;
   background:var(--paper);border-left:1px solid var(--line);border-right:1px solid var(--line)}
 
 /* ---- thanh trên ---- */
@@ -48,11 +53,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Serif',G
 .hero{position:relative;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;background:var(--paper2)}
 .hero .bgblur{position:absolute;inset:-36px;background-size:cover;background-position:center;
   filter:blur(30px) saturate(.9) brightness(.92);transform:scale(1.1)}
-.hero .bgart{position:relative;z-index:1;--arn:1.0437;--amax:44svh;aspect-ratio:var(--arn);
+.hero .bgart{position:relative;z-index:1;--arn:1.0437;--amax:calc(var(--avail) * .39);aspect-ratio:var(--arn);
   height:min(var(--amax),calc(100vw / var(--arn)));width:auto;max-width:100vw;
   display:flex;align-items:flex-end;background-size:cover;background-position:center;
   box-shadow:0 8px 30px rgba(0,0,0,.42);outline:1px solid rgba(255,255,255,.22);outline-offset:-1px}
-.hero .bgart.tall{--amax:48svh}
+.hero .bgart.tall{--amax:calc(var(--avail) * .37)}
 .hero .bgart::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 54%,rgba(0,0,0,.14) 72%,rgba(0,0,0,.50) 100%)}
 .hero .inner{position:relative;z-index:2;text-align:center;padding:0 16px 12px;width:100%}
@@ -115,17 +120,25 @@ dialog::backdrop{background:rgba(20,10,5,.55)}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px}
 @media (max-width:420px){ .strip .cc{font-size:14px} .strip .lab{font-size:13px} }
 /* màn hình thấp: thu gọn để không tràn */
-@media (max-height:720px){
-  .hero .bgart,.hero .bgart.tall{--amax:34svh}
-  .cadao{padding:10px 16px}
-  .cadao p{font-size:14.5px}
-  .info{padding:4px 12px}
-  .info .cell{padding:5px 8px}
-  .info .v{font-size:14.5px}
-  .strip > div{padding:10px 8px}
-  .strip .lday{font-size:40px}
-  .strip .clock{font-size:24px}
-}
+/* Chế độ thu gọn: bật theo chiều cao CÒN LẠI (đã trừ nav + banner), do JS đo,
+   chứ không theo chiều cao màn hình — máy màn cao nhưng banner lớn vẫn cần thu gọn. */
+/* Thu gọn: khung tranh nhận hết phần dư của trang, không bỏ trống vùng mờ */
+html.tight .hero .bgart,html.tight .hero .bgart.tall{height:min(100%,calc(100vw / var(--arn)))}
+html.tight .bar{padding:6px 10px}
+/* phần dư dồn cho khung tranh, đẹp hơn là để dải thông tin phình rỗng */
+html.tight .hero{flex:1 1 0;min-height:0;height:0}
+html.tight .info{flex:0 0 auto}
+html.tight .cadao{padding:6px 16px}
+html.tight .cadao p{font-size:14px}
+html.tight .info{padding:3px 8px;grid-template-columns:repeat(4,1fr)}   /* 1 hàng 4 cột cho màn thấp */
+html.tight .info .cell{padding:4px 4px}
+html.tight .info .v{font-size:14px}
+html.tight .info .k{font-size:9.5px;letter-spacing:.06em}
+html.tight .strip > div{padding:5px 8px}
+html.tight .strip .lday{font-size:30px}
+html.tight .strip .clock{font-size:19px}
+html.tight .strip .cc,html.tight .strip .lab{font-size:12.5px}
+
 </style>
 </head>
 <body>
@@ -393,7 +406,23 @@ dialog::backdrop{background:rgba(20,10,5,.55)}
     tick();
   }
 
+  function fitCheck() {
+    var m = parseFloat(getComputedStyle(document.querySelector('.sheet')).minHeight) || 0;
+    var r = document.documentElement.classList;
+    r.toggle('tight', m > 0 && m < 740);
+  }
+  window.addEventListener('resize', fitCheck);
+  // Banner quảng cáo nạp xong mới biết chiều cao, lúc đó --avail đổi.
+  // Theo dõi ngay thay vì chờ nhịp đồng hồ 20 giây.
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(fitCheck);
+    ro.observe(document.documentElement);
+    ro.observe(document.querySelector('.sheet'));
+  }
+  fitCheck();
+
   function tick() {
+    fitCheck();
     var now = new Date();
     $('clock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
     var chiIdx = Math.floor(((now.getHours() + 1) % 24) / 2);

@@ -4,6 +4,7 @@
   --lstv-bot: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --lstv-ad-h: 0px;          /* chiều cao banner, cập nhật từ JS */
   --lstv-nav-h: 58px;
+  --lstv-pad: 12px;        /* đệm dưới body, để trang con trừ đúng chiều cao */
 }
 html.lstv-app body{
   padding-top: var(--lstv-top) !important;
