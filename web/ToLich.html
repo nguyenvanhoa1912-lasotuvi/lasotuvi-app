@@ -48,9 +48,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Serif',G
 .hero{position:relative;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;background:var(--paper2)}
 .hero .bgblur{position:absolute;inset:-36px;background-size:cover;background-position:center;
   filter:blur(30px) saturate(.85) brightness(.8);transform:scale(1.1)}
-.hero .bgart{position:relative;z-index:1;width:100%;aspect-ratio:1100/1054;max-height:100%;
-  max-height:44svh;display:flex;align-items:flex-end;background-size:cover;background-position:center;
+.hero .bgart{position:relative;z-index:1;--arn:1.0437;--amax:44svh;aspect-ratio:var(--arn);
+  height:min(var(--amax),calc(100vw / var(--arn)));width:auto;max-width:100vw;
+  display:flex;align-items:flex-end;background-size:cover;background-position:center;
   box-shadow:0 8px 30px rgba(0,0,0,.42);outline:1px solid rgba(255,255,255,.22);outline-offset:-1px}
+.hero .bgart.tall{--amax:48svh}
 .hero .bgart::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.22) 62%,rgba(0,0,0,.62) 100%)}
 .hero .inner{position:relative;z-index:2;text-align:center;padding:0 16px 12px;width:100%}
@@ -114,7 +116,7 @@ dialog::backdrop{background:rgba(20,10,5,.55)}
 @media (max-width:420px){ .strip .cc{font-size:14px} .strip .lab{font-size:13px} }
 /* màn hình thấp: thu gọn để không tràn */
 @media (max-height:720px){
-  .hero .bgart{max-height:34svh}
+  .hero .bgart,.hero .bgart.tall{--amax:34svh}
   .cadao{padding:10px 16px}
   .cadao p{font-size:14.5px}
   .info{padding:4px 12px}
@@ -313,16 +315,44 @@ dialog::backdrop{background:rgba(20,10,5,.55)}
 
   var cur = new Date(); cur.setHours(0, 0, 0, 0);
 
+  // Ảnh Giáng sinh – Tết dương lịch, CHỈ dùng 21–31/12/2026.
+  // Qua năm mới là tự hết, vì chữ in trong ảnh ghi 2027 nên sang tháng 12/2027 sẽ sai.
+  var NOEL_YEAR = 2026;
+  var NOEL = {            // ngày dương -> tệp ảnh
+    21: 'img/noel/n06.jpg',  // nhà gỗ, ba người tuyết
+    22: 'img/noel/n07.jpg',  // người tuyết, nai và chim hồng y
+    23: 'img/noel/n09.jpg',  // nhà gỗ, đèn lồng dọc lối vào
+    24: 'img/noel/n01.jpg',  // ông già Noel bay ngang mặt trăng
+    25: 'img/noel/n02.jpg',  // Noel bay trên xóm nhỏ, trẻ con vẫy tay
+    26: 'img/noel/n10.jpg',  // góc phòng Giáng sinh, gấu bông
+    27: 'img/noel/n08.jpg',  // phố cổ, cửa hiệu, trẻ lăn người tuyết
+    28: 'img/noel/n03.jpg',  // rừng thông, cực quang
+    29: 'img/noel/n04.jpg',  // núi tuyết, cực quang
+    30: 'img/noel/n06.jpg',  // lặp lại ảnh 21 (11 ngày, 10 ảnh)
+    31: 'img/noel/n05.jpg'   // pháo hoa trên thành phố, hợp đêm giao thừa
+  };
+  var NOEL_AR = 0.75, NOEL_AR_WIDE = 4 / 3;   // n01..n09 dọc 3:4, riêng n10 ngang 4:3
+
+  function noelFile(d) {
+    if (d.getFullYear() !== NOEL_YEAR || d.getMonth() !== 11) return null;
+    if (load(LS_SCENE) !== null && load(LS_SCENE) !== 'auto') return null;  // người dùng đã chọn tranh cố định
+    return NOEL[d.getDate()] || null;
+  }
   function sceneIndex(d) {
     var saved = load(LS_SCENE);
     if (saved !== null && saved !== 'auto') { var i = parseInt(saved, 10); if (i >= 0 && i < 12) return i; }
     return d.getMonth();
   }
   function applyBackground(d) {
-    var photo = load(LS_PHOTO);
-    var url = 'url(' + (photo ? photo : SCENES[sceneIndex(d)].f) + ')';
+    var photo = load(LS_PHOTO), noel = photo ? null : noelFile(d);
+    var url = 'url(' + (photo ? photo : (noel || SCENES[sceneIndex(d)].f)) + ')';
     $('bgBlur').style.backgroundImage = url;
     $('bgArt').style.backgroundImage = url;
+    // khung tranh co theo tỉ lệ ảnh để không cắt mất dòng chữ phía trên
+    var wide = noel && noel.indexOf('n10') >= 0;
+    var ar = noel ? (wide ? NOEL_AR_WIDE : NOEL_AR) : (1100 / 1054);
+    $('bgArt').style.setProperty('--arn', ar);
+    $('bgArt').classList.toggle('tall', !!noel && !wide);   // ảnh dọc được cao hơn cho đỡ phí màn hình
   }
 
   function render() {
